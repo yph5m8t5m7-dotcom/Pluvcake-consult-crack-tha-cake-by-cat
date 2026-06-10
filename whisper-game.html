@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมกระซิบ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#C0392B;--red-dark:#922B21;--red-light:#E74C3C;
+    --cream:#FDF6EC;--cream2:#F5E6D0;--cream3:#EDD9B8;
+    --brown:#6B3A2A;--text:#2C1810;--white:#FFFFFF;
+    --green:#27ae60;--green-dark:#1e8449;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Sarabun',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+
+  header{background:var(--red-dark);padding:14px 20px;box-shadow:0 3px 12px rgba(0,0,0,0.25);}
+  header h1{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.4rem;color:var(--cream);}
+  header h1 span{font-size:0.85rem;font-weight:300;margin-left:8px;opacity:0.75;}
+
+  .tabs{display:flex;background:var(--red-dark);border-top:1px solid rgba(255,255,255,0.1);}
+  .tab-btn{flex:1;padding:11px;background:none;border:none;color:rgba(255,255,255,0.55);font-family:'Kanit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;}
+  .tab-btn.active{color:var(--cream);border-bottom-color:var(--cream3);}
+
+  .page{display:none;}.page.active{display:block;}
+  .container{max-width:700px;margin:0 auto;padding:20px 14px 60px;}
+
+  .card{background:var(--white);border-radius:16px;padding:20px;box-shadow:0 2px 16px rgba(192,57,43,0.10);margin-bottom:18px;border-top:4px solid var(--red);}
+  .card h3{font-family:'Kanit',sans-serif;font-size:1rem;font-weight:700;color:var(--red-dark);margin-bottom:14px;}
+
+  label{display:block;font-size:0.8rem;font-weight:600;color:var(--brown);margin-bottom:4px;}
+  input[type=text],input[type=number],select{width:100%;padding:9px 12px;border:2px solid var(--cream3);border-radius:10px;font-family:'Sarabun',sans-serif;font-size:0.92rem;color:var(--text);background:var(--cream);outline:none;transition:border-color 0.2s;}
+  input:focus,select:focus{border-color:var(--red);}
+  .form-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .form-group{flex:1;min-width:130px;margin-bottom:12px;}
+
+  .btn{border:none;border-radius:10px;padding:10px 18px;font-family:'Kanit',sans-serif;font-weight:700;font-size:0.9rem;cursor:pointer;transition:opacity 0.18s,transform 0.12s;}
+  .btn:hover{opacity:0.88;}.btn:active{transform:scale(0.97);}
+  .btn-red{background:linear-gradient(135deg,var(--red-light),var(--red-dark));color:white;box-shadow:0 3px 10px rgba(192,57,43,0.3);}
+  .btn-cream{background:var(--cream2);color:var(--brown);border:2px solid var(--cream3);}
+  .btn-green{background:linear-gradient(135deg,var(--green),var(--green-dark));color:white;}
+  .btn-full{width:100%;padding:13px;font-size:1rem;}
+
+  /* IMAGE UPLOAD */
+  .img-upload-area{border:2px dashed var(--cream3);border-radius:12px;padding:14px;text-align:center;cursor:pointer;background:var(--cream);position:relative;transition:border-color 0.2s;margin-bottom:8px;}
+  .img-upload-area:hover{border-color:var(--red-light);}
+  .img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .img-thumb-preview{width:100%;max-height:140px;object-fit:contain;border-radius:8px;margin-top:8px;display:none;}
+  .img-thumb-preview.show{display:block;}
+  .img-ph{color:#bbb;font-size:0.85rem;}
+  .img-ph span{font-size:1.8rem;display:block;margin-bottom:3px;}
+
+  /* Q LIST */
+  .q-list{display:flex;flex-direction:column;gap:8px;}
+  .q-item{background:var(--cream);border-radius:12px;padding:11px 13px;border:2px solid var(--cream3);display:flex;align-items:center;gap:10px;}
+  .q-num{background:var(--red);color:white;border-radius:7px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-family:'Kanit',sans-serif;font-weight:700;font-size:0.76rem;flex-shrink:0;}
+  .q-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid var(--cream3);}
+  .q-body{flex:1;min-width:0;}
+  .q-text-p{font-family:'Kanit',sans-serif;font-weight:600;font-size:0.88rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .q-sub-p{font-size:0.74rem;color:#aaa;}
+  .q-del{background:none;border:none;color:#ccc;font-size:1rem;cursor:pointer;padding:2px 5px;transition:color 0.15s;flex-shrink:0;}
+  .q-del:hover{color:var(--red);}
+  .empty-state{text-align:center;padding:24px;color:#bbb;font-style:italic;font-size:0.88rem;}
+
+  /* PROGRESS */
+  .progress-wrap{background:var(--cream2);border-radius:99px;height:7px;margin-bottom:14px;overflow:hidden;}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--red-light),var(--red-dark));border-radius:99px;transition:width 0.4s ease;}
+
+  /* TIMER */
+  .timer-wrap{display:flex;justify-content:center;margin-bottom:10px;}
+  .timer-circle{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .timer-inner{width:48px;height:48px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center;font-family:'Kanit',sans-serif;font-size:1.15rem;font-weight:800;color:var(--red);}
+
+  /* QUESTION CARD */
+  .question-card{background:var(--white);border-radius:18px;padding:22px 18px;box-shadow:0 4px 20px rgba(192,57,43,0.12);margin-bottom:12px;border:2px solid var(--cream2);position:relative;overflow:hidden;}
+  .question-card::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--red-light),var(--red-dark));}
+  .q-game-img{width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-bottom:14px;display:none;}
+  .q-game-img.show{display:block;}
+  .q-main{font-family:'Kanit',sans-serif;font-size:1.3rem;font-weight:700;line-height:1.5;margin-bottom:6px;text-align:center;}
+  .q-hint-game{font-size:0.82rem;color:#bbb;font-style:italic;text-align:center;}
+
+  /* ANSWER INPUT */
+  .answer-input-wrap{margin-bottom:10px;}
+  .answer-input-wrap input{width:100%;padding:13px 16px;border:2px solid var(--cream3);border-radius:12px;font-family:'Kanit',sans-serif;font-size:1.1rem;font-weight:600;color:var(--text);background:var(--cream);outline:none;text-align:center;transition:border-color 0.2s;}
+  .answer-input-wrap input:focus{border-color:var(--red);}
+  .answer-input-wrap input.correct{border-color:var(--green);background:#f0fff4;color:var(--green-dark);}
+  .answer-input-wrap input.wrong{border-color:var(--red);background:#fff5f5;color:var(--red-dark);}
+
+  .feedback{text-align:center;font-family:'Kanit',sans-serif;font-size:1rem;font-weight:700;padding:8px;border-radius:10px;margin-bottom:10px;display:none;}
+  .feedback.show{display:block;}
+  .feedback.correct{background:#f0fff4;color:var(--green-dark);}
+  .feedback.wrong{background:#fff5f5;color:var(--red-dark);}
+
+  .action-row{display:flex;gap:10px;}
+
+  /* RESULT */
+  .result-card{background:var(--white);border-radius:20px;padding:32px 20px;text-align:center;box-shadow:0 4px 20px rgba(192,57,43,0.12);border:2px solid var(--cream2);}
+  .result-trophy{font-size:3rem;margin-bottom:8px;}
+  .result-score{font-family:'Kanit',sans-serif;font-size:3.2rem;font-weight:800;color:var(--red);line-height:1;}
+  .result-sub{font-size:0.88rem;color:var(--brown);margin-bottom:18px;}
+  .result-stats{display:flex;justify-content:center;gap:18px;margin-bottom:20px;flex-wrap:wrap;}
+  .rstat .rv{font-family:'Kanit',sans-serif;font-size:1.3rem;font-weight:700;color:var(--red-dark);display:block;}
+  .rstat .rl{font-size:0.72rem;color:#aaa;}
+
+  /* REVIEW */
+  .review-list{text-align:left;margin-top:20px;border-top:2px solid var(--cream2);padding-top:16px;}
+  .review-list h4{font-family:'Kanit',sans-serif;font-size:0.9rem;color:var(--brown);margin-bottom:12px;}
+  .review-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;margin-bottom:8px;background:var(--cream);}
+  .review-item.r-correct{border-left:3px solid var(--green);}
+  .review-item.r-wrong{border-left:3px solid var(--red);}
+  .review-item.r-skip{border-left:3px solid #ccc;}
+  .review-icon{font-size:1rem;flex-shrink:0;margin-top:2px;}
+  .review-body{flex:1;min-width:0;}
+  .review-q{font-size:0.83rem;font-weight:600;color:var(--text);margin-bottom:2px;}
+  .review-ans{font-size:0.78rem;color:#888;}
+  .review-ans b{color:var(--red-dark);}
+  .review-img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid var(--cream3);}
+
+  .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--red-dark);color:white;padding:10px 24px;border-radius:40px;font-family:'Kanit',sans-serif;font-weight:600;font-size:0.9rem;box-shadow:0 4px 16px rgba(0,0,0,0.2);transition:transform 0.35s cubic-bezier(.34,1.56,.64,1);z-index:999;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast.green{background:var(--green-dark);}
+  .warn-box{background:#fff3cd;border-radius:10px;padding:11px 14px;margin-bottom:12px;font-size:0.85rem;color:#856404;display:none;}
+
+  @media(max-width:480px){.q-main{font-size:1.1rem;}}
+</style>
+</head>
+<body>
+
+<header><h1>🤫 เกมกระซิบ <span>Whisper Game</span></h1></header>
+<div class="tabs">
+  <button class="tab-btn active" onclick="goTab('manage',this)">📝 จัดการคำถาม</button>
+  <button class="tab-btn" onclick="goTab('play',this)">🎮 เล่นเกม</button>
+</div>
+
+<!-- MANAGE -->
+<div class="page active" id="tab-manage">
+<div class="container">
+  <div class="card">
+    <h3>➕ เพิ่มคำถามใหม่</h3>
+    <div class="form-group"><label>คำถาม *</label><input type="text" id="new-q" placeholder="พิมพ์คำถาม..."></div>
+    <div class="form-group"><label>เฉลย (แสดงตอนจบเกม)</label><input type="text" id="new-ans" placeholder="คำตอบที่ถูกต้อง..."></div>
+    <div class="form-group"><label>คำใบ้ (ไม่บังคับ)</label><input type="text" id="new-hint" placeholder="คำใบ้..."></div>
+    <div class="form-group">
+      <label>หมวดหมู่</label>
+      <select id="new-cat">
+        <option>🎲 ทั่วไป</option><option>🐾 สัตว์</option><option>🍜 อาหาร</option>
+        <option>⚽ กีฬา</option><option>✈️ ท่องเที่ยว</option><option>🔤 ภาษา</option>
+        <option>🎵 บันเทิง</option><option>🧠 วิทยาศาสตร์</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>รูปภาพ (ไม่บังคับ)</label>
+      <div class="img-upload-area">
+        <input type="file" accept="image/*" id="new-img" onchange="previewNewImg(event)">
+        <div class="img-ph" id="new-img-ph"><span>🖼️</span>แตะเพื่อเลือกรูป</div>
+        <img class="img-thumb-preview" id="new-img-prev" src="" alt="">
+      </div>
+      <button class="btn btn-cream" style="font-size:0.78rem;padding:6px 12px;" onclick="clearNewImg()">✕ ลบรูป</button>
+    </div>
+    <button class="btn btn-red btn-full" onclick="addQuestion()">➕ เพิ่มคำถาม</button>
+  </div>
+
+  <div class="card">
+    <h3 style="display:flex;justify-content:space-between;align-items:center;">
+      <span>📋 คำถามทั้งหมด (<span id="q-count">0</span> ข้อ)</span>
+      <button class="btn btn-cream" style="font-size:0.76rem;padding:6px 12px;" onclick="clearAll()">🗑 ล้างทั้งหมด</button>
+    </h3>
+    <div class="q-list" id="q-list"><div class="empty-state">ยังไม่มีคำถาม เพิ่มด้านบนได้เลย!</div></div>
+  </div>
+</div>
+</div>
+
+<!-- PLAY -->
+<div class="page" id="tab-play">
+<div class="container">
+
+  <div id="play-setup">
+    <div class="card">
+      <h3>⚙️ ตั้งค่าเกม</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>จำนวนข้อ</label>
+          <input type="number" id="rounds-input" value="10" min="1" max="100">
+        </div>
+        <div class="form-group">
+          <label>เวลาต่อข้อ</label>
+          <select id="time-input">
+            <option value="15">15 วินาที</option>
+            <option value="20" selected>20 วินาที</option>
+            <option value="30">30 วินาที</option>
+            <option value="60">60 วินาที</option>
+            <option value="0">ไม่จำกัด</option>
+          </select>
+        </div>
+      </div>
+      <div class="warn-box" id="play-warn">⚠️ ยังไม่มีคำถาม กรุณาเพิ่มในแท็บ "จัดการคำถาม" ก่อน</div>
+      <button class="btn btn-red btn-full" onclick="startGame()">🎮 เริ่มเล่นเลย!</button>
+    </div>
+  </div>
+
+  <div id="play-game" style="display:none;">
+    <div class="progress-wrap"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span style="font-family:'Kanit',sans-serif;font-weight:700;font-size:0.95rem;color:var(--red-dark);" id="round-label">ข้อที่ 1 / 10</span>
+      <span style="font-size:0.8rem;color:#aaa;" id="cat-label"></span>
+    </div>
+
+    <div class="timer-wrap" id="timer-wrap">
+      <div class="timer-circle" id="timer-circle">
+        <div class="timer-inner" id="timer-num">20</div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <img class="q-game-img" id="q-game-img" src="" alt="">
+      <div class="q-main" id="q-main">...</div>
+      <div class="q-hint-game" id="q-hint-game"></div>
+    </div>
+
+    <div class="answer-input-wrap">
+      <input type="text" id="answer-input" placeholder="พิมพ์คำตอบที่นี่..." autocomplete="off"
+        oninput="liveCheck()" onkeydown="if(event.key==='Enter')submitAnswer()">
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="action-row">
+      <button class="btn btn-green" style="flex:2;padding:13px;font-size:1rem;" onclick="submitAnswer()">✅ ส่งคำตอบ</button>
+      <button class="btn btn-cream" style="flex:1;padding:13px;" onclick="skipQuestion()">⏭ ข้าม</button>
+    </div>
+  </div>
+
+  <div id="play-result" style="display:none;">
+    <div class="result-card">
+      <div class="result-trophy" id="result-trophy">🏆</div>
+      <div class="result-score" id="result-score">0</div>
+      <div class="result-sub">คะแนนรวม</div>
+      <div class="result-stats">
+        <div class="rstat"><span class="rv" id="res-correct">0</span><span class="rl">✅ ถูก</span></div>
+        <div class="rstat"><span class="rv" id="res-wrong">0</span><span class="rl">❌ ผิด</span></div>
+        <div class="rstat"><span class="rv" id="res-skip">0</span><span class="rl">⏭ ข้าม</span></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <button class="btn btn-red" style="flex:1;padding:12px;" onclick="startGame()">🔄 เล่นใหม่</button>
+        <button class="btn btn-cream" style="flex:1;padding:12px;" onclick="backSetup()">⚙️ ตั้งค่า</button>
+      </div>
+      <div class="review-list" id="review-list"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STORAGE =====
+// Questions stored without images; images stored separately by key
+function saveQuestions(){
+  const slim = questions.map(q => {
+    const {img, ...rest} = q; return rest;
+  });
+  try{ localStorage.setItem('wg_q', JSON.stringify(slim)); }
+  catch(e){ showToast('⚠️ พื้นที่เต็ม'); }
+}
+function saveImg(idx, dataUrl){
+  try{ localStorage.setItem('wg_img_'+idx, dataUrl||''); }catch(e){}
+}
+function loadQuestions(){
+  try{
+    const slim = JSON.parse(localStorage.getItem('wg_q')||'null');
+    if(!slim||!slim.length) return null;
+    return slim.map((q,i)=>({...q, img: localStorage.getItem('wg_img_'+i)||null}));
+  }catch(e){ return null; }
+}
+function rebuildImgKeys(){
+  // After delete, rewrite all img keys so indices stay in sync
+  for(let k=0;k<questions.length+50;k++) localStorage.removeItem('wg_img_'+k);
+  questions.forEach((q,i)=>{ if(q.img) saveImg(i, q.img); });
+}
+
+// ===== STATE =====
+const DEFAULT_Q = [
+  {text:"ดอกไม้ประจำชาติไทยคืออะไร?",ans:"ดอกราชพฤกษ์",hint:"สีเหลือง บานตอนหน้าร้อน",cat:"🧠 วิทยาศาสตร์",img:null},
+  {text:"สัตว์บกที่ใหญ่ที่สุดในโลกคืออะไร?",ans:"ช้างแอฟริกา",hint:"มีงวง หูใหญ่",cat:"🐾 สัตว์",img:null},
+  {text:"ภาษาที่มีคนพูดมากที่สุดในโลกคืออะไร?",ans:"ภาษาจีนกลาง",hint:"ประเทศที่มีประชากรมากที่สุด",cat:"🔤 ภาษา",img:null},
+  {text:"น้ำตกที่สูงที่สุดในโลกชื่ออะไร?",ans:"น้ำตกแองเจิล",hint:"อยู่ในเวเนซุเอลา",cat:"✈️ ท่องเที่ยว",img:null},
+  {text:"ทวีปที่ใหญ่ที่สุดในโลกคือทวีปอะไร?",ans:"เอเชีย",hint:"ไทยอยู่ในทวีปนี้",cat:"🎲 ทั่วไป",img:null},
+  {text:"อาหารที่ทำจากข้าวเหนียวนึ่ง ห่อใบตอง มีรสหวาน คืออะไร?",ans:"ข้าวต้มมัด",hint:"กินตอนเช้า ซื้อริมถนนได้",cat:"🍜 อาหาร",img:null},
+  {text:"กีฬาที่ใช้แร็กเก็ตตีลูกขนไก่คืออะไร?",ans:"แบดมินตัน",hint:"ไทยได้เหรียญโอลิมปิก",cat:"⚽ กีฬา",img:null},
+  {text:"ดาวเคราะห์ดวงที่ 3 จากดวงอาทิตย์คือ?",ans:"โลก",hint:"บ้านของเรา",cat:"🧠 วิทยาศาสตร์",img:null},
+  {text:"สัตว์ที่มีคอยาวที่สุดในโลกคืออะไร?",ans:"ยีราฟ",hint:"อยู่ในทวีปแอฟริกา",cat:"🐾 สัตว์",img:null},
+  {text:"สีของธงชาติไทยมีกี่สี?",ans:"3 สี",hint:"แดง ขาว น้ำเงิน",cat:"🎲 ทั่วไป",img:null},
+  {text:"ผลไม้ที่ขึ้นชื่อว่า ราชาผลไม้ คืออะไร?",ans:"ทุเรียน",hint:"กลิ่นแรง หนามแหลม",cat:"🍜 อาหาร",img:null},
+  {text:"กีฬาโอลิมปิกจัดขึ้นทุกกี่ปี?",ans:"4 ปี",hint:"ครั้งล่าสุดปารีส 2024",cat:"⚽ กีฬา",img:null},
+  {text:"สัตว์ที่วิ่งเร็วที่สุดในโลกคืออะไร?",ans:"เสือชีตาห์",hint:"มีลายจุดสีดำ",cat:"🐾 สัตว์",img:null},
+  {text:"ธาตุที่เบาที่สุดในตารางธาตุคืออะไร?",ans:"ไฮโดรเจน",hint:"สัญลักษณ์ H เลขอะตอม 1",cat:"🧠 วิทยาศาสตร์",img:null},
+  {text:"หอไอเฟลอยู่ในเมืองอะไร?",ans:"ปารีส",hint:"เมืองหลวงของฝรั่งเศส",cat:"✈️ ท่องเที่ยว",img:null},
+  {text:"นักฟุตบอลที่ได้รับรางวัลบัลลงดอร์มากที่สุดตลอดกาลคือใคร?",ans:"ลิโอเนล เมสซี",hint:"ชาวอาร์เจนติน่า",cat:"⚽ กีฬา",img:null},
+  {text:"ผลไม้ที่เรียกว่า ราชินีผลไม้ คืออะไร?",ans:"มังคุด",hint:"สีม่วง เนื้อขาว",cat:"🍜 อาหาร",img:null},
+  {text:"ประเทศที่มีพื้นที่ใหญ่ที่สุดในโลกคือ?",ans:"รัสเซีย",hint:"ครอบคลุม 2 ทวีป",cat:"✈️ ท่องเที่ยว",img:null},
+  {text:"คำว่า Apple ในภาษาไทยคืออะไร?",ans:"แอปเปิล",hint:"ผลไม้สีแดงหรือเขียว",cat:"🔤 ภาษา",img:null},
+  {text:"ดาวอังคารมีสีอะไร?",ans:"สีแดง",hint:"เรียกว่าดาวเคราะห์แดง",cat:"🧠 วิทยาศาสตร์",img:null},
+  {text:"อาหารไทยที่มีชื่อเสียงระดับโลก ทำจากเส้นผัดกับกุ้งและไข่คืออะไร?",ans:"ผัดไทย",hint:"ใส่ถั่วงอก โรยถั่วลิสง",cat:"🍜 อาหาร",img:null},
+  {text:"แชมป์ฟุตบอลโลกปี 2022 คือประเทศอะไร?",ans:"อาร์เจนติน่า",hint:"จัดที่กาตาร์",cat:"⚽ กีฬา",img:null},
+  {text:"ทะเลสาบที่ลึกที่สุดในโลกคือ?",ans:"ทะเลสาบไบคาล",hint:"อยู่ในรัสเซีย",cat:"🎲 ทั่วไป",img:null},
+  {text:"คำว่า Thank you ในภาษาไทยคืออะไร?",ans:"ขอบคุณ",hint:"พูดเมื่อได้รับความช่วยเหลือ",cat:"🔤 ภาษา",img:null},
+  {text:"ภูเขาที่สูงที่สุดในโลกคือ?",ans:"เอเวอเรสต์",hint:"อยู่ระหว่างเนปาลและจีน",cat:"✈️ ท่องเที่ยว",img:null},
+  {text:"เพลง Shape of You เป็นของนักร้องคนไหน?",ans:"เอ็ด ชีแรน",hint:"นักร้องชาวอังกฤษผมแดง",cat:"🎵 บันเทิง",img:null},
+  {text:"สัตว์ที่นอนหลับนานที่สุดในโลกคืออะไร?",ans:"หมีสีน้ำตาล",hint:"จำศีลช่วงหน้าหนาว",cat:"🐾 สัตว์",img:null},
+  {text:"กรุงเทพมหานครตั้งอยู่ริมแม่น้ำอะไร?",ans:"แม่น้ำเจ้าพระยา",hint:"แม่น้ำสายหลักของไทย",cat:"🎲 ทั่วไป",img:null},
+  {text:"สัตว์ที่มีอายุยืนที่สุดในโลกคืออะไร?",ans:"เต่า",hint:"เดินช้า อยู่ในกระดอง",cat:"🐾 สัตว์",img:null},
+  {text:"ตัวเลขโรมัน X มีค่าเท่ากับเท่าไหร่?",ans:"10",hint:"หนึ่งหลักก่อน XI",cat:"🧠 วิทยาศาสตร์",img:null},
+];
+
+let questions = loadQuestions() || [...DEFAULT_Q];
+
+// ===== IMAGE UPLOAD (new question) =====
+let pendingImg = null;
+function previewNewImg(e){
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    pendingImg=ev.target.result;
+    document.getElementById('new-img-prev').src=pendingImg;
+    document.getElementById('new-img-prev').classList.add('show');
+    document.getElementById('new-img-ph').style.display='none';
+  };
+  r.readAsDataURL(file);
+}
+function clearNewImg(){
+  pendingImg=null;
+  document.getElementById('new-img-prev').src='';
+  document.getElementById('new-img-prev').classList.remove('show');
+  document.getElementById('new-img-ph').style.display='';
+  document.getElementById('new-img').value='';
+}
+
+// ===== MANAGE =====
+function renderList(){
+  document.getElementById('q-count').textContent=questions.length;
+  const el=document.getElementById('q-list');
+  if(!questions.length){el.innerHTML='<div class="empty-state">ยังไม่มีคำถาม เพิ่มด้านบนได้เลย!</div>';return;}
+  el.innerHTML=questions.map((q,i)=>`
+    <div class="q-item">
+      <div class="q-num">${i+1}</div>
+      ${q.img?`<img class="q-thumb" src="${q.img}" alt="">`:''}
+      <div class="q-body">
+        <div class="q-text-p">${q.text}</div>
+        <div class="q-sub-p">${q.cat}${q.ans?' · ✅ '+q.ans:''}${q.hint?' · 💡 '+q.hint:''}</div>
+      </div>
+      <button class="q-del" onclick="deleteQ(${i})">✕</button>
+    </div>`).join('');
+}
+
+function addQuestion(){
+  const text=document.getElementById('new-q').value.trim();
+  if(!text){showToast('กรุณาพิมพ์คำถามก่อน');return;}
+  const q={
+    text,
+    ans:document.getElementById('new-ans').value.trim(),
+    hint:document.getElementById('new-hint').value.trim(),
+    cat:document.getElementById('new-cat').value,
+    img:pendingImg||null
+  };
+  questions.push(q);
+  saveQuestions();
+  rebuildImgKeys();
+  renderList();
+  document.getElementById('new-q').value='';
+  document.getElementById('new-ans').value='';
+  document.getElementById('new-hint').value='';
+  clearNewImg();
+  showToast('✅ เพิ่มคำถามแล้ว!',true);
+}
+
+function deleteQ(i){
+  questions.splice(i,1);
+  rebuildImgKeys();
+  saveQuestions();
+  renderList();
+}
+function clearAll(){
+  if(!confirm('ล้างทั้งหมด?'))return;
+  for(let k=0;k<questions.length+50;k++) localStorage.removeItem('wg_img_'+k);
+  questions=[];saveQuestions();renderList();
+}
+
+// ===== TABS =====
+function goTab(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='play') document.getElementById('play-warn').style.display=questions.length?'none':'block';
+}
+
+// ===== GAME =====
+let gameQ=[],round=0,totalRounds=10,timePerQ=20;
+let correctCount=0,wrongCount=0,skipCount=0;
+let timerInterval,answered=false,history=[];
+
+// No-repeat tracking
+let playedTexts=[];
+try{ playedTexts=JSON.parse(localStorage.getItem('wg_played')||'[]'); }catch(e){}
+function savePlayed(){ localStorage.setItem('wg_played',JSON.stringify(playedTexts)); }
+
+function getPool(){
+  let pool=questions.filter(q=>!playedTexts.includes(q.text));
+  if(pool.length===0){
+    playedTexts=[];savePlayed();
+    pool=[...questions];
+    showToast('🔄 เล่นครบทุกข้อแล้ว! เริ่มรอบใหม่',true);
+  }
+  return pool;
+}
+
+function startGame(){
+  if(!questions.length){showToast('กรุณาเพิ่มคำถามก่อน');return;}
+  totalRounds=Math.min(parseInt(document.getElementById('rounds-input').value)||10,questions.length);
+  timePerQ=parseInt(document.getElementById('time-input').value)||0;
+  round=0;correctCount=0;wrongCount=0;skipCount=0;history=[];
+
+  const pool=getPool();
+  gameQ=pool.sort(()=>Math.random()-0.5).slice(0,totalRounds);
+  gameQ.forEach(q=>{ if(!playedTexts.includes(q.text)) playedTexts.push(q.text); });
+  savePlayed();
+
+  document.getElementById('timer-wrap').style.display=timePerQ?'flex':'none';
+  hide('play-setup');hide('play-result');show('play-game');
+  showQuestion();
+}
+
+function showQuestion(){
+  if(round>=totalRounds){endGame();return;}
+  answered=false;
+  const q=gameQ[round];
+
+  document.getElementById('prog-bar').style.width=((round/totalRounds)*100)+'%';
+  document.getElementById('round-label').textContent=`ข้อที่ ${round+1} / ${totalRounds}`;
+  document.getElementById('cat-label').textContent=q.cat||'';
+  document.getElementById('q-main').textContent=q.text;
+  document.getElementById('q-hint-game').textContent=q.hint?'💡 '+q.hint:'';
+
+  const img=document.getElementById('q-game-img');
+  if(q.img){img.src=q.img;img.classList.add('show');}
+  else{img.classList.remove('show');img.src='';}
+
+  const inp=document.getElementById('answer-input');
+  inp.value='';inp.className='';inp.disabled=false;
+  inp.placeholder='พิมพ์คำตอบที่นี่...';
+  document.getElementById('feedback').className='feedback';
+  setTimeout(()=>inp.focus(),100);
+
+  if(timePerQ) startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  let left=timePerQ;
+  updateTimerUI(left);
+  timerInterval=setInterval(()=>{
+    left--;updateTimerUI(left);
+    if(left<=0){clearInterval(timerInterval);timeUp();}
+  },1000);
+}
+function updateTimerUI(t){
+  document.getElementById('timer-num').textContent=t;
+  const pct=(t/timePerQ)*100;
+  const col=pct>40?'#C0392B':pct>20?'#e67e22':'#e74c3c';
+  document.getElementById('timer-circle').style.background=`conic-gradient(${col} ${pct}%, #EDD9B8 0)`;
+}
+function timeUp(){
+  if(answered)return;
+  const v=document.getElementById('answer-input').value.trim();
+  record(v, v===''?'skip':'wrong');
+}
+
+function liveCheck(){
+  const inp=document.getElementById('answer-input');
+  const q=gameQ[round];
+  if(!q||!q.ans)return;
+  inp.className=normalize(inp.value)===normalize(q.ans)?'correct':'';
+}
+
+function submitAnswer(){
+  if(answered)return;
+  clearInterval(timerInterval);
+  const v=document.getElementById('answer-input').value.trim();
+  if(v===''){record('','skip');return;}
+  const q=gameQ[round];
+  const ok=q.ans?normalize(v)===normalize(q.ans):true;
+  record(v,ok?'correct':'wrong');
+}
+function skipQuestion(){
+  if(answered)return;
+  clearInterval(timerInterval);
+  record('','skip');
+}
+
+function record(userAns,type){
+  answered=true;
+  const q=gameQ[round];
+  history.push({q,userAns,type});
+  const inp=document.getElementById('answer-input');
+  inp.disabled=true;
+  const fb=document.getElementById('feedback');
+  if(type==='correct'){
+    correctCount++;
+    inp.className='correct';
+    fb.textContent='✅ ถูกต้อง!';fb.className='feedback show correct';
+  } else if(type==='wrong'){
+    wrongCount++;
+    inp.className='wrong';
+    fb.textContent=q.ans?`❌ ผิด — เฉลย: "${q.ans}"`:'❌ ผิด';
+    fb.className='feedback show wrong';
+  } else {
+    skipCount++;
+    fb.textContent='⏭ ข้ามแล้ว';fb.className='feedback show wrong';
+  }
+  round++;
+  setTimeout(showQuestion,type==='correct'?800:1300);
+}
+
+function normalize(s){return(s||'').trim().toLowerCase().replace(/\s+/g,' ');}
+
+function endGame(){
+  clearInterval(timerInterval);
+  hide('play-game');show('play-result');
+  document.getElementById('prog-bar').style.width='100%';
+  const score=correctCount*10;
+  document.getElementById('result-score').textContent=score;
+  document.getElementById('res-correct').textContent=correctCount;
+  document.getElementById('res-wrong').textContent=wrongCount;
+  document.getElementById('res-skip').textContent=skipCount;
+  const pct=correctCount/totalRounds;
+  document.getElementById('result-trophy').textContent=pct>=0.8?'🏆':pct>=0.5?'🥈':'😅';
+
+  const rl=document.getElementById('review-list');
+  rl.innerHTML='<h4>📋 สรุปคำตอบทุกข้อ</h4>'+history.map((h,i)=>{
+    const icon=h.type==='correct'?'✅':h.type==='wrong'?'❌':'⏭';
+    const ansLine=h.q.ans
+      ?(h.type==='correct'?`คุณตอบ: <b>${h.userAns}</b>`:`คุณตอบ: ${h.userAns||'-'} · เฉลย: <b>${h.q.ans}</b>`)
+      :(h.userAns?`คุณตอบ: <b>${h.userAns}</b>`:'ไม่มีเฉลย');
+    return `<div class="review-item r-${h.type}">
+      <div class="review-icon">${icon}</div>
+      ${h.q.img?`<img class="review-img" src="${h.q.img}" alt="">`:''}
+      <div class="review-body">
+        <div class="review-q">${i+1}. ${h.q.text}</div>
+        <div class="review-ans">${ansLine}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function backSetup(){clearInterval(timerInterval);hide('play-game');hide('play-result');show('play-setup');}
+function show(id){document.getElementById(id).style.display='block';}
+function hide(id){document.getElementById(id).style.display='none';}
+function showToast(msg,ok){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show'+(ok?' green':'');
+  setTimeout(()=>t.className='toast',2000);
+}
+
+renderList();
+</script>
+</body>
+</html>
